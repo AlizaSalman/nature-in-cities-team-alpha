@@ -135,9 +135,9 @@ function Index() {
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
             <div>
-              <div className="grid grid-cols-6 gap-2">
-                {Array.from({ length: 30 }).map((_, i) => {
-                  const x = i % 6, y = Math.floor(i / 6);
+              <div className="grid grid-cols-5 gap-2">
+                {Array.from({ length: 25 }).map((_, i) => {
+                  const x = i % 5, y = Math.floor(i / 5);
                   const h = HOODS.find((n) => n.x === x && n.y === y);
                   if (!h) return <div key={i} className="aspect-square" />;
                   const active = h.name === sel.name;
@@ -145,7 +145,7 @@ function Index() {
                     <button
                       key={i}
                       onClick={() => setSel(h)}
-                      className={`${heatBg[h.heat]} flex aspect-square flex-col justify-between rounded-lg p-2 text-left text-foreground transition hover:scale-105 ${active ? "ring-4 ring-primary" : ""}`}
+                      className={`${heatBg[h.heat]} flex aspect-square flex-col justify-between rounded-lg p-2 text-left transition hover:scale-105 ${h.heat >= 5 ? "text-primary-foreground" : "text-foreground"} ${active ? "ring-4 ring-primary" : ""}`}
                     >
                       <span className="text-[11px] font-semibold leading-tight">{h.name}</span>
                       <span className="font-display text-lg font-bold">{h.canopy}%</span>
@@ -153,9 +153,23 @@ function Index() {
                   );
                 })}
               </div>
-              <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-                Cooler {[1, 2, 3, 4, 5].map((n) => <span key={n} className={`${heatBg[n]} h-4 w-8 rounded`} />)} Hotter
+
+              <div className="mt-5 rounded-xl border bg-card p-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Heat level</p>
+                <div className="mt-2 flex gap-1.5">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <div key={n} className="flex-1 text-center">
+                      <span className={`${heatBg[n]} block h-5 rounded ring-1 ring-inset ring-foreground/10`} />
+                      <span className="mt-1 block text-[11px] font-semibold text-foreground">{n}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-1 flex justify-between text-xs font-semibold text-muted-foreground">
+                  <span>Cooler</span>
+                  <span>Hotter</span>
+                </div>
               </div>
+
               <p className="mt-2 text-xs text-muted-foreground">Sample data for demonstration — layout is approximate, not to scale.</p>
             </div>
 
