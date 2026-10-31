@@ -136,14 +136,11 @@ function Index() {
           <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
             <div>
               <div className="grid grid-cols-5 gap-2">
-                {Array.from({ length: 25 }).map((_, i) => {
-                  const x = i % 5, y = Math.floor(i / 5);
-                  const h = HOODS.find((n) => n.x === x && n.y === y);
-                  if (!h) return <div key={i} className="aspect-square" />;
+                {[...HOODS].sort((a, b) => a.heat - b.heat || b.canopy - a.canopy).map((h) => {
                   const active = h.name === sel.name;
                   return (
                     <button
-                      key={i}
+                      key={h.name}
                       onClick={() => setSel(h)}
                       className={`${heatBg[h.heat]} flex aspect-square flex-col justify-between rounded-lg p-2 text-left transition hover:scale-105 ${h.heat >= 5 ? "text-primary-foreground" : "text-foreground"} ${active ? "ring-4 ring-primary" : ""}`}
                     >
