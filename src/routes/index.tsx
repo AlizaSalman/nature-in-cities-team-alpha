@@ -167,7 +167,7 @@ function Index() {
                 </div>
               </div>
 
-              <p className="mt-2 text-xs text-muted-foreground">Sample data for demonstration — layout is approximate, not to scale.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Sample data for demonstration — areas sorted from coolest (light green) to hottest (red).</p>
             </div>
 
             <div className="space-y-6">
