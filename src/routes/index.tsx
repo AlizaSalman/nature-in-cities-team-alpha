@@ -47,7 +47,7 @@ const heatBg = ["", "bg-heat-1", "bg-heat-2", "bg-heat-3", "bg-heat-4", "bg-heat
 const KEY = "green-houston-signatures";
 
 function Index() {
-  const [sel, setSel] = useState<Hood>(HOODS[9]);
+  const [sel, setSel] = useState<Hood>(HOODS[9]!);
   const [sigs, setSigs] = useState<{ name: string; role: string }[]>([]);
   const [name, setName] = useState("");
   const [role, setRole] = useState("Student");
