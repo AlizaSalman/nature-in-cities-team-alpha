@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import type { Mode } from "@/components/CityScene";
+
+const CityScene = lazy(() => import("@/components/CityScene"));
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -45,27 +48,48 @@ const priority = (h: Hood) => Math.round(h.heat * 14 + (60 - h.canopy) * 0.7);
 const heatBg = ["", "bg-heat-1", "bg-heat-2", "bg-heat-3", "bg-heat-4", "bg-heat-5"];
 
 const KEY = "green-houston-signatures";
+type Sig = { name: string; address: string; phone: string; email: string; role: string; lacks: boolean };
+// Public list shows only first name + last initial; address, phone, email stay private.
+const publicName = (n: string) => { const [f, ...r] = n.split(/\s+/); const l = r.pop(); return l ? `${f} ${l[0]!.toUpperCase()}.` : f; };
+
+const TREES = [
+  { name: "Live Oak", why: "Huge, wide canopy that shades streets and parking lots; native and hurricane-tough.", tag: "Best for heat" },
+  { name: "Cedar Elm", why: "Handles drought, heat and compacted city soil — great beside buildings.", tag: "Best for heat" },
+  { name: "Bald Cypress", why: "Soaks up stormwater and tolerates flooding — ideal for Houston bayous.", tag: "Best for environment" },
+  { name: "Shumard Oak", why: "Fast-growing shade tree that cleans the air and turns red in fall.", tag: "Best for air" },
+  { name: "Southern Magnolia", why: "Evergreen with fragrant flowers; year-round green helps people feel calmer.", tag: "Best for mental health" },
+  { name: "Mexican Plum", why: "Spring blossoms feed bees and butterflies; small enough for campuses.", tag: "Best for wildlife" },
+];
+const INDOOR = ["Snake plant", "Pothos", "Peace lily", "ZZ plant", "Spider plant"];
 
 function Index() {
   const [sel, setSel] = useState<Hood>(HOODS[9]!);
-  const [sigs, setSigs] = useState<{ name: string; role: string }[]>([]);
-  const [name, setName] = useState("");
-  const [role, setRole] = useState("Student");
+  const [sigs, setSigs] = useState<Sig[]>([]);
+  const [form, setForm] = useState({ name: "", address: "", phone: "", email: "", role: "Student", lacks: false });
+  const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [mode, setMode] = useState<Mode>("now");
 
   useEffect(() => {
+    setMounted(true);
     try { setSigs(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { /* ignore */ }
   }, []);
 
   const sign = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    const next = [{ name: name.trim().slice(0, 60), role }, ...sigs];
+    const f = { ...form, name: form.name.trim(), address: form.address.trim(), phone: form.phone.trim(), email: form.email.trim() };
+    if (!f.name || !f.address) return setErr("Please enter your name and address.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return setErr("Please enter a valid email.");
+    if (f.phone.replace(/\D/g, "").length < 10) return setErr("Please enter a valid phone number.");
+    setErr("");
+    const next = [{ ...f, name: f.name.slice(0, 60), address: f.address.slice(0, 120), email: f.email.slice(0, 120), phone: f.phone.slice(0, 20) }, ...sigs];
     setSigs(next);
     localStorage.setItem(KEY, JSON.stringify(next));
-    setName("");
+    setForm({ name: "", address: "", phone: "", email: "", role: "Student", lacks: false });
     setDone(true);
   };
+  const lackCount = sigs.filter((s) => s.lacks).length;
 
   const p = priority(sel);
   const top = [...HOODS].sort((a, b) => priority(b) - priority(a)).slice(0, 5);
@@ -169,6 +193,50 @@ function Index() {
         </div>
       </section>
 
+      {/* 3D before / after */}
+      <section id="vision" className="mx-auto max-w-6xl px-6 py-16">
+        <h2 className="font-display text-4xl font-bold">Houston now vs. after our bill</h2>
+        <p className="mt-2 text-muted-foreground">Drag to rotate. Switch to see green roofs, green walls, trees around buildings, parks over underground parking, and plants inside offices and universities.</p>
+        <div className="mt-6 inline-flex rounded-full bg-secondary p-1">
+          {(["now", "after"] as Mode[]).map((m) => (
+            <button key={m} onClick={() => setMode(m)} className={`rounded-full px-6 py-2 font-semibold transition ${mode === m ? "bg-primary text-primary-foreground" : ""}`}>
+              {m === "now" ? "Houston today" : "After the bill"}
+            </button>
+          ))}
+        </div>
+        <div className="relative mt-6 h-[520px] overflow-hidden rounded-2xl border bg-muted">
+          {mounted && <Suspense fallback={<div className="p-6 text-muted-foreground">Loading 3D city…</div>}><CityScene mode={mode} /></Suspense>}
+          <div className="pointer-events-none absolute left-4 top-4 max-w-xs rounded-xl bg-card/90 p-4 text-sm">
+            {mode === "now" ? (
+              <><p className="font-display text-lg font-bold">Today</p><p className="text-muted-foreground">Concrete, rooftops and open asphalt parking lots trap heat. Barely any trees.</p></>
+            ) : (
+              <><p className="font-display text-lg font-bold">After the bill</p><ul className="list-disc pl-4 text-muted-foreground"><li>Green roofs and green walls</li><li>Trees around every building</li><li>Parking moves underground, park on top</li><li>Plants inside offices and universities</li></ul></>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Trees */}
+      <section className="bg-secondary py-16">
+        <div className="mx-auto max-w-6xl px-6">
+          <h2 className="font-display text-4xl font-bold">The right trees for Houston</h2>
+          <p className="mt-2 text-muted-foreground">Native trees picked for shade, cleaner air, flood control and well-being.</p>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {TREES.map((t) => (
+              <div key={t.name} className="rounded-xl border bg-card p-6">
+                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">{t.tag}</span>
+                <h3 className="mt-3 font-display text-xl font-bold">🌳 {t.name}</h3>
+                <p className="mt-2 text-muted-foreground">{t.why}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 rounded-xl border bg-card p-6">
+            <h3 className="font-display text-xl font-bold">🪴 Indoor plants for offices & universities</h3>
+            <p className="mt-2 text-muted-foreground">Low-light, low-care plants that make indoor spaces feel calmer: {INDOOR.join(", ")}.</p>
+          </div>
+        </div>
+      </section>
+
       {/* Bill */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         <h2 className="font-display text-4xl font-bold">The proposed bill</h2>
@@ -202,19 +270,31 @@ function Index() {
             <p className="mt-3 opacity-90">Add your name to show the City of Houston that residents want more shade.</p>
             <p className="mt-6 font-display text-6xl font-bold">{sigs.length}</p>
             <p className="opacity-80">supporters so far</p>
+            <p className="mt-6 font-display text-4xl font-bold">{lackCount}</p>
+            <p className="opacity-80">say their area lacks greenery</p>
           </div>
           <div>
             <form onSubmit={sign} className="space-y-3 rounded-xl bg-card p-6 text-card-foreground">
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" maxLength={60}
-                className="w-full rounded-lg border bg-background px-4 py-3" />
-              <select value={role} onChange={(e) => setRole(e.target.value)} className="w-full rounded-lg border bg-background px-4 py-3">
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Full name" maxLength={60} className="w-full rounded-lg border bg-background px-4 py-3" />
+              <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Home address" maxLength={120} className="w-full rounded-lg border bg-background px-4 py-3" />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone number" maxLength={20} className="w-full rounded-lg border bg-background px-4 py-3" />
+                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" maxLength={120} className="w-full rounded-lg border bg-background px-4 py-3" />
+              </div>
+              <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="w-full rounded-lg border bg-background px-4 py-3">
                 {["Student", "Office worker", "Senior citizen", "Houston resident", "Business owner"].map((r) => <option key={r}>{r}</option>)}
               </select>
+              <label className="flex items-center gap-3 rounded-lg border bg-background px-4 py-3">
+                <input type="checkbox" checked={form.lacks} onChange={(e) => setForm({ ...form, lacks: e.target.checked })} className="h-5 w-5 accent-primary" />
+                <span>Yes — I think my area lacks greenery</span>
+              </label>
+              {err && <p className="text-sm text-destructive">{err}</p>}
               <button className="w-full rounded-lg bg-accent px-4 py-3 font-semibold text-accent-foreground">Sign</button>
+              <p className="text-xs text-muted-foreground">🔒 Your address, phone and email stay private. Only your first name and last initial are shown.</p>
               {done && <p className="text-sm text-primary">Thank you for supporting a greener Houston!</p>}
             </form>
             <ul className="mt-4 space-y-1 text-sm opacity-90">
-              {sigs.slice(0, 5).map((s, i) => <li key={i}>🌳 {s.name} · {s.role}</li>)}
+              {sigs.slice(0, 5).map((s, i) => <li key={i}>🌳 {publicName(s.name)} · {s.role}{s.lacks ? " · wants more green nearby" : ""}</li>)}
             </ul>
           </div>
         </div>
