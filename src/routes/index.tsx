@@ -193,6 +193,23 @@ function Index() {
         </div>
       </section>
 
+      {/* Real Houston map */}
+      <section id="real-map" className="mx-auto max-w-6xl px-6 py-16">
+        <h2 className="font-display text-4xl font-bold">See the real Houston map</h2>
+        <p className="mt-2 text-muted-foreground">Explore actual Houston areas with CivicMapper. Drag, zoom and click around the city.</p>
+        <div className="mt-6 h-[600px] overflow-hidden rounded-2xl border bg-muted">
+          <iframe
+            title="CivicMapper Houston map"
+            src="https://www.civicmapper.org/app.html?city=houston#map=10.11/29.666/-95.4012/0/45&umap=9.47/29.8073/-95.3943/0/45"
+            className="h-full w-full"
+            loading="lazy"
+            allow="geolocation; fullscreen"
+          />
+        </div>
+        <a href="https://www.civicmapper.org/app.html?city=houston#map=10.11/29.666/-95.4012/0/45&umap=9.47/29.8073/-95.3943/0/45" target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-primary underline">Open full map in a new tab</a>
+        <p className="mt-1 text-xs text-muted-foreground">Map by CivicMapper.org.</p>
+      </section>
+
       {/* 3D before / after */}
       <section id="vision" className="mx-auto max-w-6xl px-6 py-16">
         <h2 className="font-display text-4xl font-bold">Houston now vs. after our bill</h2>
