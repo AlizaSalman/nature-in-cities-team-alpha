@@ -42,7 +42,7 @@ function Grow({ show, children, position, delay = 0 }: { show: boolean; children
     const s = Math.max(0.0001, Math.min(1, t.current));
     ref.current?.scale.setScalar(1 - Math.pow(1 - s, 3));
   });
-  return <group ref={ref} position={position} scale={0.0001}>{children}</group>;
+  return <group ref={ref} position={position ?? [0, 0, 0]} scale={0.0001}>{children}</group>;
 }
 
 function Tree({ position, size = 1, color = "#3f7d3a" }: { position: [number, number, number]; size?: number; color?: string }) {
