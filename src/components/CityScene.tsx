@@ -93,7 +93,7 @@ function BlockView({ b, idx, after }: { b: Block; idx: number; after: boolean })
             <planeGeometry args={[0.9, 1.4]} />
             <meshStandardMaterial color="#222" />
           </mesh>
-          {spots.map(([a, c], k) => <Tree key={k} position={[a, 0, c]} size={0.9 + rand(k + idx) * 0.4} color={LEAF[k % 4]} />)}
+          {spots.map(([a, c], k) => <Tree key={k} position={[a, 0, c]} size={0.9 + rand(k + idx) * 0.4} color={LEAF[k % 4]!} />)}
           <mesh position={[0.8, 0.05, 0]} rotation-x={-Math.PI / 2}>
             <circleGeometry args={[0.6, 20]} />
             <meshStandardMaterial color="#5aa9d6" />
@@ -140,7 +140,7 @@ function BlockView({ b, idx, after }: { b: Block; idx: number; after: boolean })
             <meshStandardMaterial color="#6fbf4f" emissive="#2f6b3f" emissiveIntensity={0.3} />
           </mesh>
         ))}
-        {perimeter.map((p, k) => <Tree key={k} position={p} size={0.75 + rand(idx * 7 + k) * 0.4} color={LEAF[k % 4]} />)}
+        {perimeter.map((p, k) => <Tree key={k} position={p} size={0.75 + rand(idx * 7 + k) * 0.4} color={LEAF[k % 4]!} />)}
       </Grow>
     </group>
   );
